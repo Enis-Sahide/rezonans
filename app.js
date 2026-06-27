@@ -276,7 +276,9 @@ function renderTrendChart(history) {
     
     const bar = document.createElement('div');
     bar.className = 'chart-bar';
-    if (item.predicted) {
+    const itemTime = new Date(item.time).getTime();
+    const isPredicted = itemTime >= now;
+    if (isPredicted) {
       bar.classList.add('predicted');
     }
     
@@ -298,7 +300,7 @@ function renderTrendChart(history) {
       el.chartTooltipPlaceholder.classList.add('hidden');
       
       const timeStr = formatTimeRange(item.time);
-      const isForecast = item.predicted ? ' (Tahmin)' : ' (Ölçüm)';
+      const isForecast = isPredicted ? ' (Tahmin)' : ' (Ölçüm)';
       el.chartTooltipTime.textContent = `Zaman: ${timeStr}${isForecast}`;
       el.chartTooltipKp.textContent = item.kp.toFixed(2);
       el.chartTooltipKp.style.color = color;
@@ -359,6 +361,10 @@ function renderSpectrogram(history) {
     return { r: 0, g: 229, b: 255 };               // Portal Blue
   };
   
+  const now = Date.now();
+  const t0 = history.length > 0 ? new Date(history[0].time).getTime() : 0;
+  const tN = history.length > 0 ? new Date(history[history.length - 1].time).getTime() : 0;
+  
   // Interpolate and paint columns
   for (let x = 0; x < width; x++) {
     const pct = x / width;
@@ -369,7 +375,9 @@ function renderSpectrogram(history) {
     
     // Linear interpolation of Kp index
     const kp = history[indexLow].kp * (1 - weight) + history[indexHigh].kp * weight;
-    const isForecast = history[indexLow].predicted;
+    
+    const t = t0 + pct * (tN - t0);
+    const isForecast = t >= now;
     
     const rgb = getKpRGB(kp);
     const opacityFactor = isForecast ? 0.35 : 1.0;
@@ -409,10 +417,6 @@ function renderSpectrogram(history) {
   
   // Draw "ŞİMDİ" (NOW) vertical line at the exact current time
   if (history.length > 0) {
-    const now = Date.now();
-    const t0 = new Date(history[0].time).getTime();
-    const tN = new Date(history[history.length - 1].time).getTime();
-    
     if (now >= t0 && now <= tN) {
       const pct = (now - t0) / (tN - t0);
       const dividerX = pct * width;
@@ -461,7 +465,8 @@ function renderSpectrogram(history) {
     el.specTooltipPlaceholder.classList.add('hidden');
     
     const timeStr = formatTimeRange(item.time);
-    const isForecast = item.predicted ? ' (Tahmin)' : ' (Ölçüm)';
+    const itemTime = new Date(item.time).getTime();
+    const isForecast = itemTime >= now ? ' (Tahmin)' : ' (Ölçüm)';
     const color = getKpSpiritualDetails(item.kp).color;
     
     el.specTooltipTime.innerHTML = `Zaman: <strong style="color: #fff">${timeStr}</strong>${isForecast}`;
