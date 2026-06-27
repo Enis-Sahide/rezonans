@@ -217,23 +217,23 @@ function generateMockData() {
   
   // Generate 24 blocks (3-hourly) spanning 72 hours
   // 16 observed (past 48 hours) + 8 predicted (future 24 hours)
-  for (let i = 23; i >= 0; i--) {
-    const timeTag = new Date(now.getTime() - i * 3 * 60 * 60 * 1000);
+  for (let idx = 0; idx < 24; idx++) {
+    const timeTag = new Date(now.getTime() + (idx - 15) * 3 * 60 * 60 * 1000);
     
     // Create organic waving pattern for Kp indexes
-    let baseKp = 1.5 + Math.sin(i * 0.5) * 1.2 + Math.cos(i * 0.8) * 0.8;
-    if (i === 12 || i === 13) baseKp += 2.5; // Simulate a brief burst in the past
+    let baseKp = 1.5 + Math.sin(idx * 0.5) * 1.2 + Math.cos(idx * 0.8) * 0.8;
+    if (idx === 12 || idx === 13) baseKp += 2.5; // Simulate a brief burst in the past
     
     const kpVal = Math.max(0.3, Math.min(8.7, baseKp));
     
     history.push({
       time: timeTag.toISOString(),
       kp: Math.round(kpVal * 100) / 100,
-      predicted: i < 8 // Last 8 are forecast
+      predicted: idx > 15 // Last 8 are forecast
     });
   }
   
-  const currentKp = history[15].kp; // Last observed item
+  const currentKp = history[15].kp; // Last observed item (which is 'now')
   const status = getKpSpiritualDetails(currentKp);
   
   return {
@@ -502,9 +502,11 @@ async function fetchSchumannData() {
     // Filter actual data entries
     const cleanList = list.filter(item => Array.isArray(item) ? false : (item.kp !== undefined));
     
+    const now = Date.now();
     let lastObservedIndex = -1;
     for (let i = cleanList.length - 1; i >= 0; i--) {
-      if (cleanList[i].observed === 'observed' || cleanList[i].observed === 'estimated') {
+      const itemTime = new Date(cleanList[i].time_tag.endsWith('Z') ? cleanList[i].time_tag : cleanList[i].time_tag + 'Z').getTime();
+      if ((cleanList[i].observed === 'observed' || cleanList[i].observed === 'estimated') && itemTime <= now) {
         lastObservedIndex = i;
         break;
       }
