@@ -502,7 +502,13 @@ async function fetchSchumannData() {
     // Filter actual data entries
     const cleanList = list.filter(item => Array.isArray(item) ? false : (item.kp !== undefined));
     
-    const lastObservedIndex = cleanList.map(item => item.observed).lastIndexOf('observed');
+    let lastObservedIndex = -1;
+    for (let i = cleanList.length - 1; i >= 0; i--) {
+      if (cleanList[i].observed === 'observed' || cleanList[i].observed === 'estimated') {
+        lastObservedIndex = i;
+        break;
+      }
+    }
     
     let past = [];
     let future = [];
@@ -518,20 +524,22 @@ async function fetchSchumannData() {
       
       currentKp = parseFloat(cleanList[lastObservedIndex].kp);
       lastReadingTime = cleanList[lastObservedIndex].time_tag;
+      if (!lastReadingTime.endsWith('Z')) lastReadingTime += 'Z';
     } else {
       past = cleanList.slice(-24);
       currentKp = parseFloat(cleanList[cleanList.length - 1].kp);
       lastReadingTime = cleanList[cleanList.length - 1].time_tag;
+      if (!lastReadingTime.endsWith('Z')) lastReadingTime += 'Z';
     }
     
     const history = [
       ...past.map(item => ({
-        time: item.time_tag,
+        time: item.time_tag.endsWith('Z') ? item.time_tag : item.time_tag + 'Z',
         kp: parseFloat(item.kp),
         predicted: false
       })),
       ...future.map(item => ({
-        time: item.time_tag,
+        time: item.time_tag.endsWith('Z') ? item.time_tag : item.time_tag + 'Z',
         kp: parseFloat(item.kp),
         predicted: true
       }))
