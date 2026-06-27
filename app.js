@@ -82,7 +82,8 @@ const state = {
   simulatedKp: 0,
   notificationsEnabled: false,
   spectrogramHoveredItem: null,
-  chartHoveredItem: null
+  chartHoveredItem: null,
+  isPremium: localStorage.getItem('is_premium') === 'true'
 };
 
 // Setup DOM elements
@@ -126,7 +127,12 @@ const el = {
   // Accordion Guide
   guideHeader: document.getElementById('guide-accordion-header'),
   guideContent: document.getElementById('guide-accordion-content'),
-  accordionArrow: document.getElementById('accordion-arrow')
+  accordionArrow: document.getElementById('accordion-arrow'),
+  
+  // Premium Upgrade Elements
+  premiumModal: document.getElementById('premium-modal'),
+  closePremiumBtn: document.getElementById('close-premium-btn'),
+  upgradeActionBtn: document.getElementById('upgrade-action-btn')
 };
 
 // Initialize starfield canvas background
@@ -598,13 +604,22 @@ function showToast(message) {
 function setupNotifications() {
   // Check browser storage
   const stored = localStorage.getItem('schumann_notifications');
-  if (stored === 'true') {
+  if (stored === 'true' && state.isPremium) {
     state.notificationsEnabled = true;
     el.notificationToggle.checked = true;
     el.bellIcon.classList.add('active');
+  } else {
+    el.notificationToggle.checked = false;
   }
   
   el.notificationToggle.addEventListener('change', (e) => {
+    if (!state.isPremium) {
+      e.preventDefault();
+      el.notificationToggle.checked = false;
+      openPremiumModal();
+      return;
+    }
+    
     const active = e.target.checked;
     state.notificationsEnabled = active;
     localStorage.setItem('schumann_notifications', String(active));
@@ -632,6 +647,40 @@ function setupNotifications() {
       showToast('Kozmik rezonans bildirimleri kapatıldı.');
     }
   });
+  
+  // Premium modal close handler
+  el.closePremiumBtn.addEventListener('click', closePremiumModal);
+  
+  // Premium Upgrade Button Sim Click Handler
+  el.upgradeActionBtn.addEventListener('click', () => {
+    showToast('<strong>Ödeme başarılı!</strong><br>Kozmik Portal Premium üyeliğiniz aktif edildi.');
+    state.isPremium = true;
+    localStorage.setItem('is_premium', 'true');
+    closePremiumModal();
+    
+    // Update badge in UI
+    const badge = document.getElementById('level-badge');
+    if (badge) {
+      badge.textContent = 'AKTİF';
+      badge.style.background = 'linear-gradient(135deg, #00e5ff 0%, #008b9b 100%)';
+      badge.style.boxShadow = '0 0 10px rgba(0, 229, 255, 0.4)';
+    }
+    
+    // Auto-enable notifications
+    el.notificationToggle.checked = true;
+    // Trigger notification toggle change logic manually
+    const event = new Event('change');
+    el.notificationToggle.dispatchEvent(event);
+  });
+}
+
+function openPremiumModal() {
+  el.premiumModal.classList.remove('hidden');
+}
+
+function closePremiumModal() {
+  el.premiumModal.classList.add('hidden');
+}
 }
 
 // Setup simulation sliders
@@ -724,6 +773,16 @@ window.addEventListener('DOMContentLoaded', () => {
   
   // Fetch data
   fetchSchumannData();
+  
+  // Set initial UI state for Premium if already purchased
+  if (state.isPremium) {
+    const badge = document.getElementById('level-badge');
+    if (badge) {
+      badge.textContent = 'AKTİF';
+      badge.style.background = 'linear-gradient(135deg, #00e5ff 0%, #008b9b 100%)';
+      badge.style.boxShadow = '0 0 10px rgba(0, 229, 255, 0.4)';
+    }
+  }
   
   // Background poll every 5 minutes
   setInterval(() => {

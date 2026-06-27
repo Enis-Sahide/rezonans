@@ -192,7 +192,7 @@
                 <div class="notification-title-row">
                   <i data-lucide="bell" id="bell-icon" class="bell-icon"></i>
                   <h4>Kozmik Rezonans Bildirimleri</h4>
-                  <span id="level-badge" class="badge lock-badge">Çırak Seviyesi</span>
+                  <span id="level-badge" class="badge lock-badge">PREMIUM</span>
                 </div>
                 <p id="notification-desc">Manyetik fırtınalarda (Kp ≥ 5) anlık uyanış kapısı ve güneş fırtınası uyarıları alın.</p>
               </div>
@@ -254,6 +254,58 @@
           </footer>
 
         </main>
+
+        <!-- Premium Upgrade Modal -->
+        <div id="premium-modal" class="premium-modal hidden">
+          <div class="premium-modal-backdrop"></div>
+          <div class="premium-modal-content">
+            <button id="close-premium-btn" class="close-modal-btn">
+              <i data-lucide="x"></i>
+            </button>
+            <div class="premium-header">
+              <div class="premium-icon-glow">
+                <i data-lucide="zap"></i>
+              </div>
+              <h3>Kozmik Portal Premium</h3>
+              <p>Evrensel Enerji Akışını Anlık Takip Edin</p>
+            </div>
+            <div class="premium-features">
+              <div class="feature-item">
+                <i data-lucide="check-circle" class="feature-icon"></i>
+                <div class="feature-text">
+                  <h5>Anlık Fırtına Uyarısı</h5>
+                  <p>Kp endeksi 5'i geçtiğinde telefonunuza anlık bildirim gelir.</p>
+                </div>
+              </div>
+              <div class="feature-item">
+                <i data-lucide="check-circle" class="feature-icon"></i>
+                <div class="feature-text">
+                  <h5>Gelişmiş Hücresel Analiz</h5>
+                  <p>Hücresel uyanış ve DNA portal geçişlerine dair derin tavsiyeler.</p>
+                </div>
+              </div>
+              <div class="feature-item">
+                <i data-lucide="check-circle" class="feature-icon"></i>
+                <div class="feature-text">
+                  <h5>Reklamsız Kozmik Deneyim</h5>
+                  <p>Frekansları hiçbir reklam bölünmesi olmadan dinleyin ve izleyin.</p>
+                </div>
+              </div>
+            </div>
+            <div class="premium-pricing">
+              <div class="price-box active">
+                <span class="save-badge">EN POPÜLER</span>
+                <h4>Yıllık Üyelik</h4>
+                <p class="price-val">₺399.99 <span>/ yıl</span></p>
+                <p class="price-desc">Aylık ₺33.33'a denk gelir</p>
+              </div>
+            </div>
+            <button id="upgrade-action-btn" class="premium-upgrade-btn">
+              <span>Şimdi Premium'a Geç</span>
+              <i data-lucide="chevron-right"></i>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
