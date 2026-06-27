@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Schumann Rezonansı & Kozmik Akış</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Space Canvas for Starfield -->
+  <canvas id="starfield-canvas"></canvas>
+
+  <!-- Main Responsive Container -->
+  <div class="app-container">
+    
+    <!-- Desktop Mockup Frame Shell (Visible only on desktop screens) -->
+    <div class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-volume-buttons"></div>
+      <div class="phone-power-button"></div>
+      
+      <!-- Screen Content inside the Mockup -->
+      <div class="phone-screen">
+        
+        <!-- Sacred Geometry Overlay Background -->
+        <div class="sacred-geometry-bg"></div>
+
+        <!-- Application Header -->
+        <header class="app-header">
+          <button id="back-btn" class="header-action-btn" title="Geri">
+            <i data-lucide="arrow-left"></i>
+          </button>
+          <div class="header-title-container">
+            <h1>Schumann Rezonansı</h1>
+            <p>Canlı Jeomanyetik Kp ve Kozmik Akış</p>
+          </div>
+          <button id="refresh-btn" class="header-action-btn" title="Yenile">
+            <i data-lucide="refresh-cw"></i>
+          </button>
+        </header>
+
+        <!-- Main Scrollable Content Area -->
+        <main class="app-content">
+          
+          <!-- Loading Screen Overlay (Appears during fetch) -->
+          <div id="loading-overlay" class="loading-overlay">
+            <div class="spinner"></div>
+            <p>Kozmik dalgalanmalar ölçülüyor...</p>
+          </div>
+
+          <!-- Alert Notification Toast (Floating In-App Alert) -->
+          <div id="alert-toast" class="alert-toast">
+            <i data-lucide="bell"></i>
+            <span id="toast-message">Kozmik Rezonans Bildirimleri Aktif!</span>
+          </div>
+
+          <!-- Section 1: Current Status Dashboard -->
+          <section class="card status-card">
+            <div class="status-radial-container">
+              <div id="kp-radial-ring" class="radial-ring">
+                <span id="kp-val" class="kp-value">0.00</span>
+                <span class="kp-unit">Kp</span>
+              </div>
+            </div>
+            <div class="status-info-container">
+              <h2 id="status-label" class="status-label">Dengeli Akış</h2>
+              <p id="status-spiritual" class="status-spiritual">Dengeli Enerji Akışı</p>
+              <p id="last-update" class="update-time">Son Ölçüm: --:--</p>
+            </div>
+          </section>
+
+          <!-- Section 2: Interactive Spectrogram -->
+          <section class="card spectrogram-card">
+            <div class="card-header">
+              <h3>Schumann Rezonans Spektrogramı</h3>
+              <p>Atmosferik boşlukta rezonans frekanslarının uyarılma şiddeti</p>
+            </div>
+
+            <!-- Spectrogram Interactive Tooltip -->
+            <div class="interactive-tooltip-container">
+              <div id="spectrogram-tooltip" class="interactive-tooltip hidden">
+                <span id="spec-tooltip-time">Zaman: Paz 12:00</span> | 
+                <span>Kp: <strong id="spec-tooltip-kp">1.2</strong></span> | 
+                <span id="spec-tooltip-status" class="tooltip-spiritual">Dengeli</span>
+              </div>
+              <div id="spec-tooltip-placeholder" class="tooltip-placeholder">
+                Detayları görmek için dalgaların üzerine dokunun veya sürükleyin
+              </div>
+            </div>
+
+            <!-- Spectrogram Canvas Canvas & Frequency Scale Wrapper -->
+            <div class="spectrogram-container">
+              <!-- Left Frequency Scale -->
+              <div class="hz-scale">
+                <span>32 Hz</span>
+                <span>26 Hz</span>
+                <span>20 Hz</span>
+                <span>14 Hz</span>
+                <span>7.8 Hz</span>
+              </div>
+              <!-- Scrollable canvas container -->
+              <div class="canvas-scroll-container">
+                <div class="canvas-wrapper">
+                  <canvas id="spectrogram-canvas" width="800" height="135"></canvas>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 3: Kp Trend Line/Bar Chart -->
+          <section class="card trend-card">
+            <div class="card-header">
+              <h3>Jeomanyetik Kp Eğilimi (Son 72 Saat)</h3>
+              <p>Ölçülen ve tahmin edilen jeomanyetik fırtına değerleri</p>
+            </div>
+
+            <!-- Bar Chart Tooltip -->
+            <div class="interactive-tooltip-container">
+              <div id="chart-tooltip" class="interactive-tooltip hidden">
+                <span id="chart-tooltip-time">Zaman: --</span> | 
+                <span>Kp: <strong id="chart-tooltip-kp">--</strong></span>
+              </div>
+              <div id="chart-tooltip-placeholder" class="tooltip-placeholder">
+                Detayları görmek için sütunların üzerine dokunun
+              </div>
+            </div>
+
+            <!-- Custom Flex Bar Chart -->
+            <div class="chart-outer-container">
+              <div id="custom-bar-chart" class="custom-bar-chart">
+                <!-- JavaScript will populate bars here -->
+              </div>
+            </div>
+
+            <!-- Chart Legend -->
+            <div class="chart-legend">
+              <div class="legend-item">
+                <span class="legend-dot green"></span>
+                <span>Sakin (0-3)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-dot orange"></span>
+                <span>Aktif (3-5)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-dot red"></span>
+                <span>Fırtına (5+)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-dot dashed"></span>
+                <span>Tahmin</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 4: Live Simulation Control panel -->
+          <section class="card simulator-card">
+            <div class="card-header">
+              <div class="header-with-badge">
+                <h3>Kozmik Enerji Simülatörü</h3>
+                <span class="badge simulator-badge">TEST PANELİ</span>
+              </div>
+              <p>Farklı Kp seviyelerinin etkilerini ve renk değişimlerini test edin</p>
+            </div>
+            
+            <div class="simulator-controls">
+              <div class="slider-row">
+                <span class="slider-min">Kp 0</span>
+                <input type="range" id="simulator-slider" min="0" max="9" step="0.1" value="0">
+                <span class="slider-max">Kp 9</span>
+              </div>
+              <div class="simulator-status">
+                <span>Simüle Edilen Değer:</span>
+                <strong id="simulated-val">Canlı Akış</strong>
+                <button id="reset-sim-btn" class="reset-btn hidden">Canlı Veriye Dön</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 5: Real-time Notification Configuration -->
+          <section class="card notification-card">
+            <div class="notification-row">
+              <div class="notification-info">
+                <div class="notification-title-row">
+                  <i data-lucide="bell" id="bell-icon" class="bell-icon"></i>
+                  <h4>Kozmik Rezonans Bildirimleri</h4>
+                  <span id="level-badge" class="badge lock-badge">Çırak Seviyesi</span>
+                </div>
+                <p id="notification-desc">Manyetik fırtınalarda (Kp ≥ 5) anlık uyanış kapısı ve güneş fırtınası uyarıları alın.</p>
+              </div>
+              <div class="toggle-container">
+                <label class="switch">
+                  <input type="checkbox" id="notification-toggle">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 6: In-depth Energy Analysis -->
+          <section class="card analysis-card">
+            <div class="card-header">
+              <h3>Jeomanyetik Enerji Analizi</h3>
+            </div>
+            <p id="analysis-text" class="analysis-body">
+              Veriler yükleniyor...
+            </p>
+          </section>
+
+          <!-- Section 7: Resonance Guide Accordion -->
+          <section class="card guide-card">
+            <button id="guide-accordion-header" class="accordion-header">
+              <div class="accordion-title-container">
+                <i data-lucide="info" class="guide-icon"></i>
+                <span>Jeomanyetik Rezonans Kılavuzu</span>
+              </div>
+              <i data-lucide="chevron-down" id="accordion-arrow" class="accordion-arrow"></i>
+            </button>
+            
+            <div id="guide-accordion-content" class="accordion-content hidden">
+              <div class="guide-item">
+                <h5>Planetary K-Index (Kp Endeksi) Nedir?</h5>
+                <p>Dünya genelindeki manyetometre ölçüm istasyonlarından gelen verilerin birleştirilmesiyle oluşturulan ve gezegenimizin manyetik alanındaki düzensizlikleri 0 ile 9 arasında ölçen resmi bir küresel endekstir. Kp değerinin 5 ve üzeri olması, küresel çapta bir Jeomanyetik Fırtına (Geomagnetic Storm) durumunu gösterir.</p>
+              </div>
+              
+              <div class="guide-item">
+                <h5>Küresel Fırtına vs. Yerel Atmosferik Gürültü:</h5>
+                <p>Bölgesel tekil anten grafikleri (Sibirya vb.), o bölgedeki yerel yıldırımlar veya elektrik gürültüleri sebebiyle yüksek beyaz patlamalar gösterebilir. Ancak bu yerel olaylar küresel insan biyolojisini etkilemez. Sistemimizdeki küresel Kp endeksi ise yerel gürültüleri filtreleyerek sadece Dünya'yı ve insan biyo-alanını doğrudan etkileyen gerçek jeomanyetik güneş fırtınası hareketlerini gösterir.</p>
+              </div>
+
+              <div class="guide-item">
+                <h5>Güneş Fırtınası ve Biyolojik Etkiler:</h5>
+                <p>Dünya'nın manyetik alanı ile insan kalp ritmi, sinir sistemi dengesi ve melatonin salgısı doğrudan senkronizedir. Kp endeksinin yükseldiği günlerde baş ağrısı, yorgunluk, rüyalarda berraklık veya uyku bozuklukları gibi kozmik adaptasyon semptomları yaşanması oldukça yaygındır.</p>
+              </div>
+
+              <div class="guide-item">
+                <h5>Kozmik Hava Tahmini: Gelecek 24 Saat Nasıl Hesaplanır?</h5>
+                <p>Dünya ile Güneş arasındaki (L1 noktasındaki) DSCOVR ve ACE uzay uyduları, Güneş patlamasıyla fırlayan parçacıkları yola çıktığı an ölçer. Bu parçacıkların Dünya'ya ulaşması 15 saat ile 3 gün sürer. Sistemimiz, uyduların yolda yakaladığı bu verileri işleyerek henüz gezegenimize ulaşmamış olan bu "kozmik bilgi paketçiklerini" saatlik modellemeler halinde önceden sunar. Böylece uyanış portallarını önceden görebilirsiniz.</p>
+              </div>
+            </div>
+          </section>
+
+          <footer class="app-footer">
+            <p>Schumann Kozmik Portal &copy; 2026</p>
+            <p class="footer-version">v2.1.0 Mobile Web SPA</p>
+          </footer>
+
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Main Javascript Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
