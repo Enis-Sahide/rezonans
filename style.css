@@ -335,6 +335,7 @@ body {
   -webkit-backdrop-filter: blur(15px);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .card:hover {
@@ -966,6 +967,7 @@ input:checked + .switch-slider:before {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  flex-shrink: 0;
 }
 
 .app-footer p {
