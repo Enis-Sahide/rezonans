@@ -119,8 +119,7 @@ const el = {
   resetSimBtn: document.getElementById('reset-sim-btn'),
   
   // Notifications
-  notificationToggle: document.getElementById('notification-toggle'),
-  bellIcon: document.getElementById('bell-icon'),
+  // Notifications
   alertToast: document.getElementById('alert-toast'),
   toastMessage: document.getElementById('toast-message'),
   
@@ -601,52 +600,10 @@ function showToast(message) {
 }
 
 // Setup notifications controls
+// Setup notifications controls
 function setupNotifications() {
-  // Check browser storage
-  const stored = localStorage.getItem('schumann_notifications');
-  if (stored === 'true' && state.isPremium) {
-    state.notificationsEnabled = true;
-    el.notificationToggle.checked = true;
-    el.bellIcon.classList.add('active');
-  } else {
-    el.notificationToggle.checked = false;
-  }
-  
-  el.notificationToggle.addEventListener('change', (e) => {
-    if (!state.isPremium) {
-      e.preventDefault();
-      el.notificationToggle.checked = false;
-      openPremiumModal();
-      return;
-    }
-    
-    const active = e.target.checked;
-    state.notificationsEnabled = active;
-    localStorage.setItem('schumann_notifications', String(active));
-    
-    if (active) {
-      el.bellIcon.classList.add('active');
-      
-      // Request Web Notifications permission
-      if ('Notification' in window) {
-        if (Notification.permission === 'default') {
-          Notification.requestPermission().then(permission => {
-            if (permission === 'granted') {
-              new Notification("Kozmik Rezonans Bildirimleri Aktif!", {
-                body: "Gezegen genelinde jeomanyetik fırtına (Kp ≥ 5) olduğunda anlık uyarı alacaksınız.",
-                icon: 'https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?w=100'
-              });
-            }
-          });
-        }
-      }
-      
-      showToast('<strong>Kozmik Rezonans Bildirimleri Aktif!</strong><br>Anlık güneş fırtınası uyarıları cihazınıza iletilecektir.');
-    } else {
-      el.bellIcon.classList.remove('active');
-      showToast('Kozmik rezonans bildirimleri kapatıldı.');
-    }
-  });
+  // Render card based on state
+  renderNotificationCard();
   
   // Premium modal close handler
   el.closePremiumBtn.addEventListener('click', closePremiumModal);
@@ -658,20 +615,114 @@ function setupNotifications() {
     localStorage.setItem('is_premium', 'true');
     closePremiumModal();
     
-    // Update badge in UI
-    const badge = document.getElementById('level-badge');
-    if (badge) {
-      badge.textContent = 'AKTİF';
-      badge.style.background = 'linear-gradient(135deg, #00e5ff 0%, #008b9b 100%)';
-      badge.style.boxShadow = '0 0 10px rgba(0, 229, 255, 0.4)';
-    }
-    
-    // Auto-enable notifications
-    el.notificationToggle.checked = true;
-    // Trigger notification toggle change logic manually
-    const event = new Event('change');
-    el.notificationToggle.dispatchEvent(event);
+    // Re-render card with active states
+    renderNotificationCard();
   });
+}
+
+function renderNotificationCard() {
+  const card = document.getElementById('notification-card');
+  if (!card) return;
+  
+  if (!state.isPremium) {
+    card.innerHTML = `
+      <div class="notification-row">
+        <div class="notification-left-icon">
+          <i data-lucide="lock" id="notification-lock-icon" class="lock-icon-gold"></i>
+        </div>
+        <div class="notification-info">
+          <div class="notification-title-row">
+            <h4>Kozmik Rezonans Bildirimleri</h4>
+            <span id="level-badge" class="badge lock-badge">PREMIUM</span>
+          </div>
+          <p id="notification-desc">Bu özellik Premium üyelerimiz içindir. Premium'a yükselterek bildirimleri aktif edebilirsiniz.</p>
+        </div>
+        <div class="notification-action" id="notification-action-container">
+          <button id="unlock-notifications-btn" class="btn-lock-gold">Satın Al</button>
+        </div>
+      </div>
+    `;
+    
+    // Bind purchase trigger
+    const unlockBtn = document.getElementById('unlock-notifications-btn');
+    if (unlockBtn) {
+      unlockBtn.addEventListener('click', openPremiumModal);
+    }
+    card.style.cursor = 'pointer';
+    card.onclick = (e) => {
+      if (e.target.id !== 'unlock-notifications-btn' && !e.target.closest('#unlock-notifications-btn')) {
+        openPremiumModal();
+      }
+    };
+  } else {
+    // Premium Active state
+    const stored = localStorage.getItem('schumann_notifications');
+    const checkedAttr = stored === 'true' ? 'checked' : '';
+    
+    card.onclick = null;
+    card.style.cursor = 'default';
+    
+    card.innerHTML = `
+      <div class="notification-row">
+        <div class="notification-left-icon">
+          <i data-lucide="bell" id="bell-icon" class="bell-icon ${stored === 'true' ? 'active' : ''}"></i>
+        </div>
+        <div class="notification-info">
+          <div class="notification-title-row">
+            <h4>Kozmik Rezonans Bildirimleri</h4>
+            <span id="level-badge" class="badge" style="background: linear-gradient(135deg, #00e5ff 0%, #008b9b 100%); box-shadow: 0 0 10px rgba(0, 229, 255, 0.4); color: #000; font-weight: 900; letter-spacing: 0.8px;">AKTİF</span>
+          </div>
+          <p id="notification-desc">Manyetik fırtınalarda (Kp ≥ 5) anlık uyanış kapısı ve güneş fıntınası uyarıları alın.</p>
+        </div>
+        <div class="toggle-container">
+          <label class="switch">
+            <input type="checkbox" id="notification-toggle" ${checkedAttr}>
+            <span class="switch-slider round"></span>
+          </label>
+        </div>
+      </div>
+    `;
+    
+    // Bind toggle events
+    const toggle = document.getElementById('notification-toggle');
+    const bellIcon = document.getElementById('bell-icon');
+    
+    if (toggle) {
+      toggle.addEventListener('change', (e) => {
+        const active = e.target.checked;
+        state.notificationsEnabled = active;
+        localStorage.setItem('schumann_notifications', String(active));
+        
+        if (active) {
+          if (bellIcon) bellIcon.classList.add('active');
+          
+          // Request Web Notifications permission
+          if ('Notification' in window) {
+            if (Notification.permission === 'default') {
+              Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                  new Notification("Kozmik Rezonans Bildirimleri Aktif!", {
+                    body: "Gezegen genelinde jeomanyetik fırtına (Kp ≥ 5) olduğunda anlık uyarı alacaksınız.",
+                    icon: 'https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?w=100'
+                  });
+                }
+              });
+            }
+          }
+          
+          showToast('<strong>Kozmik Rezonans Bildirimleri Aktif!</strong><br>Anlık güneş fırtınası uyarıları cihazınıza iletilecektir.');
+        } else {
+          if (bellIcon) bellIcon.classList.remove('active');
+          showToast('Kozmik rezonans bildirimleri kapatıldı.');
+        }
+      });
+    }
+  }
+  
+  // Re-run lucide icons parsing
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
 }
 
 function openPremiumModal() {
@@ -773,16 +824,6 @@ window.addEventListener('DOMContentLoaded', () => {
   
   // Fetch data
   fetchSchumannData();
-  
-  // Set initial UI state for Premium if already purchased
-  if (state.isPremium) {
-    const badge = document.getElementById('level-badge');
-    if (badge) {
-      badge.textContent = 'AKTİF';
-      badge.style.background = 'linear-gradient(135deg, #00e5ff 0%, #008b9b 100%)';
-      badge.style.boxShadow = '0 0 10px rgba(0, 229, 255, 0.4)';
-    }
-  }
   
   // Background poll every 5 minutes
   setInterval(() => {

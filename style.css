@@ -1237,3 +1237,38 @@ input:checked + .switch-slider:before {
   height: 16px;
 }
 
+/* Lock icon and button inside notifications card */
+.notification-left-icon {
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lock-icon-gold {
+  color: var(--primary-gold);
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 0 4px rgba(212, 175, 55, 0.3));
+}
+
+.btn-lock-gold {
+  background: transparent;
+  border: 1.5px solid rgba(212, 175, 55, 0.45);
+  color: var(--primary-gold);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-lock-gold:hover {
+  background: rgba(212, 175, 55, 0.1);
+  border-color: var(--primary-gold);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.25);
+  transform: translateY(-1px);
+}
+

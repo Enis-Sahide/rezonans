@@ -186,21 +186,20 @@
           </section>
 
           <!-- Section 5: Real-time Notification Configuration -->
-          <section class="card notification-card">
+          <section class="card notification-card" id="notification-card">
             <div class="notification-row">
+              <div class="notification-left-icon">
+                <i data-lucide="lock" id="notification-lock-icon" class="lock-icon-gold"></i>
+              </div>
               <div class="notification-info">
                 <div class="notification-title-row">
-                  <i data-lucide="bell" id="bell-icon" class="bell-icon"></i>
                   <h4>Kozmik Rezonans Bildirimleri</h4>
                   <span id="level-badge" class="badge lock-badge">PREMIUM</span>
                 </div>
-                <p id="notification-desc">Manyetik fırtınalarda (Kp ≥ 5) anlık uyanış kapısı ve güneş fırtınası uyarıları alın.</p>
+                <p id="notification-desc">Bu özellik Premium üyelerimiz içindir. Premium'a yükselterek bildirimleri aktif edebilirsiniz.</p>
               </div>
-              <div class="toggle-container">
-                <label class="switch">
-                  <input type="checkbox" id="notification-toggle">
-                  <span class="switch-slider round"></span>
-                </label>
+              <div class="notification-action" id="notification-action-container">
+                <button id="unlock-notifications-btn" class="btn-lock-gold">Satın Al</button>
               </div>
             </div>
           </section>
