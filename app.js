@@ -88,50 +88,49 @@ const state = {
 
 // Setup DOM elements
 const el = {
-  loadingOverlay: document.getElementById('loading-overlay'),
-  refreshBtn: document.getElementById('refresh-btn'),
-  backBtn: document.getElementById('back-btn'),
-  kpVal: document.getElementById('kp-val'),
-  kpRadialRing: document.getElementById('kp-radial-ring'),
-  statusLabel: document.getElementById('status-label'),
-  statusSpiritual: document.getElementById('status-spiritual'),
-  lastUpdate: document.getElementById('last-update'),
-  analysisText: document.getElementById('analysis-text'),
+  get loadingOverlay() { return document.getElementById('loading-overlay'); },
+  get refreshBtn() { return document.getElementById('refresh-btn'); },
+  get backBtn() { return document.getElementById('back-btn'); },
+  get kpVal() { return document.getElementById('kp-val'); },
+  get kpRadialRing() { return document.getElementById('kp-radial-ring'); },
+  get statusLabel() { return document.getElementById('status-label'); },
+  get statusSpiritual() { return document.getElementById('status-spiritual'); },
+  get lastUpdate() { return document.getElementById('last-update'); },
+  get analysisText() { return document.getElementById('analysis-text'); },
   
   // Custom Bar Chart
-  customBarChart: document.getElementById('custom-bar-chart'),
-  chartTooltip: document.getElementById('chart-tooltip'),
-  chartTooltipTime: document.getElementById('chart-tooltip-time'),
-  chartTooltipKp: document.getElementById('chart-tooltip-kp'),
-  chartTooltipPlaceholder: document.getElementById('chart-tooltip-placeholder'),
+  get customBarChart() { return document.getElementById('custom-bar-chart'); },
+  get chartTooltip() { return document.getElementById('chart-tooltip'); },
+  get chartTooltipTime() { return document.getElementById('chart-tooltip-time'); },
+  get chartTooltipKp() { return document.getElementById('chart-tooltip-kp'); },
+  get chartTooltipPlaceholder() { return document.getElementById('chart-tooltip-placeholder'); },
   
   // Spectrogram Canvas
-  spectrogramCanvas: document.getElementById('spectrogram-canvas'),
-  spectrogramTooltip: document.getElementById('spectrogram-tooltip'),
-  specTooltipTime: document.getElementById('spec-tooltip-time'),
-  specTooltipKp: document.getElementById('spec-tooltip-kp'),
-  specTooltipStatus: document.getElementById('spec-tooltip-status'),
-  specTooltipPlaceholder: document.getElementById('spec-tooltip-placeholder'),
+  get spectrogramCanvas() { return document.getElementById('spectrogram-canvas'); },
+  get spectrogramTooltip() { return document.getElementById('spectrogram-tooltip'); },
+  get specTooltipTime() { return document.getElementById('spec-tooltip-time'); },
+  get specTooltipKp() { return document.getElementById('spec-tooltip-kp'); },
+  get specTooltipStatus() { return document.getElementById('spec-tooltip-status'); },
+  get specTooltipPlaceholder() { return document.getElementById('spec-tooltip-placeholder'); },
   
   // Simulator
-  simulatorSlider: document.getElementById('simulator-slider'),
-  simulatedVal: document.getElementById('simulated-val'),
-  resetSimBtn: document.getElementById('reset-sim-btn'),
+  get simulatorSlider() { return document.getElementById('simulator-slider'); },
+  get simulatedVal() { return document.getElementById('simulated-val'); },
+  get resetSimBtn() { return document.getElementById('reset-sim-btn'); },
   
   // Notifications
-  // Notifications
-  alertToast: document.getElementById('alert-toast'),
-  toastMessage: document.getElementById('toast-message'),
+  get alertToast() { return document.getElementById('alert-toast'); },
+  get toastMessage() { return document.getElementById('toast-message'); },
   
   // Accordion Guide
-  guideHeader: document.getElementById('guide-accordion-header'),
-  guideContent: document.getElementById('guide-accordion-content'),
-  accordionArrow: document.getElementById('accordion-arrow'),
+  get guideHeader() { return document.getElementById('guide-accordion-header'); },
+  get guideContent() { return document.getElementById('guide-accordion-content'); },
+  get accordionArrow() { return document.getElementById('accordion-arrow'); },
   
   // Premium Upgrade Elements
-  premiumModal: document.getElementById('premium-modal'),
-  closePremiumBtn: document.getElementById('close-premium-btn'),
-  upgradeActionBtn: document.getElementById('upgrade-action-btn')
+  get premiumModal() { return document.getElementById('premium-modal'); },
+  get closePremiumBtn() { return document.getElementById('close-premium-btn'); },
+  get upgradeActionBtn() { return document.getElementById('upgrade-action-btn'); }
 };
 
 // Initialize starfield canvas background
@@ -606,18 +605,22 @@ function setupNotifications() {
   renderNotificationCard();
   
   // Premium modal close handler
-  el.closePremiumBtn.addEventListener('click', closePremiumModal);
+  if (el.closePremiumBtn) {
+    el.closePremiumBtn.addEventListener('click', closePremiumModal);
+  }
   
   // Premium Upgrade Button Sim Click Handler
-  el.upgradeActionBtn.addEventListener('click', () => {
-    showToast('<strong>Ödeme başarılı!</strong><br>Kozmik Portal Premium üyeliğiniz aktif edildi.');
-    state.isPremium = true;
-    localStorage.setItem('is_premium', 'true');
-    closePremiumModal();
-    
-    // Re-render card with active states
-    renderNotificationCard();
-  });
+  if (el.upgradeActionBtn) {
+    el.upgradeActionBtn.addEventListener('click', () => {
+      showToast('<strong>Ödeme başarılı!</strong><br>Kozmik Portal Premium üyeliğiniz aktif edildi.');
+      state.isPremium = true;
+      localStorage.setItem('is_premium', 'true');
+      closePremiumModal();
+      
+      // Re-render card with active states
+      renderNotificationCard();
+    });
+  }
 }
 
 function renderNotificationCard() {
