@@ -732,7 +732,6 @@ function openPremiumModal() {
 function closePremiumModal() {
   el.premiumModal.classList.add('hidden');
 }
-}
 
 // Setup simulation sliders
 function setupSimulator() {
