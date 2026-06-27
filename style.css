@@ -595,6 +595,7 @@ body {
   box-shadow: 0 0 6px var(--color-portal);
   z-index: 5;
   pointer-events: none;
+  transform: translateX(-50%);
 }
 
 .chart-now-text {

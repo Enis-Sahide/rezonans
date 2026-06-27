@@ -268,9 +268,7 @@ function updateDynamicStyles(kp) {
 function renderTrendChart(history) {
   el.customBarChart.innerHTML = '';
   
-  // Find index of first forecast item to draw the vertical division
   const now = Date.now();
-  const forecastStartIdx = history.findIndex(item => new Date(item.time).getTime() > now);
   
   history.forEach((item, idx) => {
     const barWrapper = document.createElement('div');
@@ -294,19 +292,6 @@ function renderTrendChart(history) {
     
     barWrapper.appendChild(bar);
     
-    // Divider line overlay inside chart (ŞİMDİ / NOW)
-    if (idx === forecastStartIdx && forecastStartIdx !== -1) {
-      const divider = document.createElement('div');
-      divider.className = 'chart-now-divider';
-      
-      const label = document.createElement('div');
-      label.className = 'chart-now-text';
-      label.innerText = 'ŞİMDİ';
-      
-      divider.appendChild(label);
-      barWrapper.appendChild(divider);
-    }
-    
     // Interactive mouse / touch triggers
     const triggerDetails = () => {
       el.chartTooltip.classList.remove('hidden');
@@ -327,6 +312,27 @@ function renderTrendChart(history) {
     
     el.customBarChart.appendChild(barWrapper);
   });
+  
+  // Draw the "ŞİMDİ" (NOW) line at the exact current time
+  if (history.length > 0) {
+    const t0 = new Date(history[0].time).getTime();
+    const tEnd = new Date(history[history.length - 1].time).getTime() + 3 * 60 * 60 * 1000;
+    
+    if (now >= t0 && now <= tEnd) {
+      const pct = (now - t0) / (tEnd - t0);
+      
+      const divider = document.createElement('div');
+      divider.className = 'chart-now-divider';
+      divider.style.left = `${pct * 100}%`;
+      
+      const label = document.createElement('div');
+      label.className = 'chart-now-text';
+      label.innerText = 'ŞİMDİ';
+      
+      divider.appendChild(label);
+      el.customBarChart.appendChild(divider);
+    }
+  }
 }
 
 // Render HTML5 Canvas Spectrogram (Schumann Waterfall)
@@ -401,33 +407,38 @@ function renderSpectrogram(history) {
     }
   }
   
-  // Find index of first forecast to paint "ŞİMDİ" (NOW) vertical line
-  const now = Date.now();
-  const forecastStartIdx = history.findIndex(item => new Date(item.time).getTime() > now);
-  if (forecastStartIdx !== -1) {
-    const dividerX = (forecastStartIdx / history.length) * width;
+  // Draw "ŞİMDİ" (NOW) vertical line at the exact current time
+  if (history.length > 0) {
+    const now = Date.now();
+    const t0 = new Date(history[0].time).getTime();
+    const tN = new Date(history[history.length - 1].time).getTime();
     
-    ctx.save();
-    ctx.strokeStyle = '#00e5ff';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath();
-    ctx.moveTo(dividerX, 0);
-    ctx.lineTo(dividerX, height);
-    ctx.stroke();
-    
-    // Draw "ŞİMDİ" text bubble
-    ctx.fillStyle = '#030308';
-    ctx.fillRect(dividerX - 20, height - 15, 40, 15);
-    ctx.strokeStyle = '#00e5ff';
-    ctx.setLineDash([]);
-    ctx.strokeRect(dividerX - 20, height - 15, 40, 15);
-    
-    ctx.fillStyle = '#00e5ff';
-    ctx.font = 'bold 8px Outfit';
-    ctx.textAlign = 'center';
-    ctx.fillText('ŞİMDİ', dividerX, height - 5);
-    ctx.restore();
+    if (now >= t0 && now <= tN) {
+      const pct = (now - t0) / (tN - t0);
+      const dividerX = pct * width;
+      
+      ctx.save();
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(dividerX, 0);
+      ctx.lineTo(dividerX, height);
+      ctx.stroke();
+      
+      // Draw "ŞİMDİ" text bubble
+      ctx.fillStyle = '#030308';
+      ctx.fillRect(dividerX - 20, height - 15, 40, 15);
+      ctx.strokeStyle = '#00e5ff';
+      ctx.setLineDash([]);
+      ctx.strokeRect(dividerX - 20, height - 15, 40, 15);
+      
+      ctx.fillStyle = '#00e5ff';
+      ctx.font = 'bold 8px Outfit';
+      ctx.textAlign = 'center';
+      ctx.fillText('ŞİMDİ', dividerX, height - 5);
+      ctx.restore();
+    }
   }
   
   // Canvas Interactive Hover Triggers
