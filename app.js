@@ -300,8 +300,8 @@ function renderTrendChart(history) {
       el.chartTooltipPlaceholder.classList.add('hidden');
       
       const timeStr = formatTimeRange(item.time);
-      const isForecast = isPredicted ? ' (Tahmin)' : ' (Ölçüm)';
-      el.chartTooltipTime.textContent = `Zaman: ${timeStr}${isForecast}`;
+      const isForecastText = isPredicted ? ' (⚠️ Tahmin - Değişebilir)' : ' (✅ Kesinleşmiş Ölçüm)';
+      el.chartTooltipTime.textContent = `Zaman: ${timeStr}${isForecastText}`;
       el.chartTooltipKp.textContent = item.kp.toFixed(2);
       el.chartTooltipKp.style.color = color;
     };
@@ -466,10 +466,10 @@ function renderSpectrogram(history) {
     
     const timeStr = formatTimeRange(item.time);
     const itemTime = new Date(item.time).getTime();
-    const isForecast = itemTime >= now ? ' (Tahmin)' : ' (Ölçüm)';
+    const isForecastText = itemTime >= now ? ' (⚠️ Tahmin - Değişebilir)' : ' (✅ Kesinleşmiş Ölçüm)';
     const color = getKpSpiritualDetails(item.kp).color;
     
-    el.specTooltipTime.innerHTML = `Zaman: <strong style="color: #fff">${timeStr}</strong>${isForecast}`;
+    el.specTooltipTime.innerHTML = `Zaman: <strong style="color: #fff">${timeStr}</strong>${isForecastText}`;
     el.specTooltipKp.textContent = item.kp.toFixed(2);
     el.specTooltipKp.style.color = color;
     el.specTooltipStatus.textContent = getKpSpiritualDetails(item.kp).label;
